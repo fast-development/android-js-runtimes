@@ -9,7 +9,8 @@ android {
         cmake {
             // Provides a relative path to your CMake build script.
             path "CMakeLists.txt"
-            version "3.22.1"
+            // AGP 7.1 downloads only this CMake version; JitPack has no other installed.
+            version "3.18.1"
         }
     }
 
