@@ -19,6 +19,7 @@ void jsFreeCString(JSContext *ctx, const char *ptr);
 void jsFreeValue(JSContext *ctx, JSValue *v, int32_t free);
 int32_t jsExecutePendingJob(JSRuntime *rt);
 int32_t jsValueGetTag(JSValue *val);
+int32_t jsIsPromise(JSContext *ctx, JSValue *val);
 
 enum { EVAL_GLOBAL = 0, EVAL_COMPILE_ONLY = 1 << 5 };
 
@@ -117,9 +118,31 @@ static void run_tags(void) {
     jsFreeRuntime(rt);
 }
 
+// jsIsPromise must report 1 for a promise in any state and 0 for any other value, a thenable included.
+static void run_promises(void) {
+    static const char *exprs[] = {
+        "Promise.resolve(1)",
+        "new Promise(() => {})",
+        "Promise.reject(1)",
+        "({})",
+        "({ then() {} })",
+        "1",
+    };
+    JSRuntime *rt = jsNewRuntime(channel, 0);
+    JSContext *ctx = jsNewContext(rt);
+    for (size_t i = 0; i < sizeof exprs / sizeof exprs[0]; i++) {
+        JSValue *v = jsEval(ctx, exprs[i], strlen(exprs[i]), "promise.js", EVAL_GLOBAL);
+        printf("promise %s: %d\n", exprs[i], jsIsPromise(ctx, v));
+        jsFreeValue(ctx, v, 1);
+    }
+    jsFreeContext(ctx);
+    jsFreeRuntime(rt);
+}
+
 int main(int argc, char **argv) {
     for (int i = 1; i < argc; i++) {
         if (!strcmp(argv[i], "--tags")) run_tags();
+        else if (!strcmp(argv[i], "--promises")) run_promises();
         else if (i + 1 >= argc) break;
         else if (!strcmp(argv[i], "--corpus")) run_corpus(argv[++i]);
         else if (!strcmp(argv[i], "--script")) run_file(argv[++i], 0);
