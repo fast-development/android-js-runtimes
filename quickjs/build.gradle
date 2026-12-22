@@ -1,11 +1,15 @@
 apply plugin: 'com.android.library'
 
 android {
+    // QuickJS 2026-06-04 is built and checked with this NDK; without it AGP 7.1 falls back to NDK 21.
+    ndkVersion "28.2.13676358"
+
     externalNativeBuild {
         // Encapsulates your CMake build configurations.
         cmake {
             // Provides a relative path to your CMake build script.
             path "CMakeLists.txt"
+            version "3.22.1"
         }
     }
 

@@ -604,7 +604,8 @@ extern "C"
 
     DLLEXPORT int32_t jsIsPromise(JSContext *ctx, JSValueConst *val)
     {
-        return JS_IsPromise(ctx, *val);
+        // JS_PromiseState returns -1 for a non-promise; the cast keeps it negative whatever the enum's underlying type.
+        return (int)JS_PromiseState(ctx, *val) >= 0;
     }
 
     DLLEXPORT int32_t jsIsArray(JSContext *ctx, JSValueConst *val)
