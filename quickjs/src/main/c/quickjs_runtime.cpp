@@ -249,7 +249,7 @@ extern "C"
         return successOperation;
     }
 
-    // flutter_js reads only JS_TAG_STRING as a string; a rope is a string QuickJS has not flattened yet, and
+    // The bridge reports every string as JS_TAG_STRING: a rope is a string QuickJS has not flattened yet, and
     // JS_ToCString flattens it.
     static int32_t bridgeTag(JSValue val)
     {

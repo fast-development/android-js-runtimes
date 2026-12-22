@@ -3,7 +3,7 @@
 #include <stdlib.h>
 #include <string.h>
 
-// The bridge that flutter_js binds through FFI: every engine build exports it, so one harness runs on any of them.
+// Only the bridge functions: every build of the library exports them, so one harness runs on any of them.
 typedef struct JSRuntime JSRuntime;
 typedef struct JSContext JSContext;
 typedef struct JSValue JSValue;
@@ -97,8 +97,8 @@ static void run_file(const char *path, int compile_only) {
     free(buf);
 }
 
-// flutter_js reads a value as a string only when its tag is JS_TAG_STRING (-7); the long concatenations here become
-// ropes in newer engines.
+// jsValueGetTag must report every string as JS_TAG_STRING (-7); the long concatenations here are ropes in QuickJS
+// 2026-06-04.
 static void run_tags(void) {
     static const char *exprs[] = {
         "'ab'",
