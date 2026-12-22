@@ -18,6 +18,7 @@ const char *jsToCString(JSContext *ctx, JSValue *val);
 void jsFreeCString(JSContext *ctx, const char *ptr);
 void jsFreeValue(JSContext *ctx, JSValue *v, int32_t free);
 int32_t jsExecutePendingJob(JSRuntime *rt);
+int32_t jsValueGetTag(JSValue *val);
 
 enum { EVAL_GLOBAL = 0, EVAL_COMPILE_ONLY = 1 << 5 };
 
@@ -96,11 +97,33 @@ static void run_file(const char *path, int compile_only) {
     free(buf);
 }
 
+// flutter_js reads a value as a string only when its tag is JS_TAG_STRING (-7); the long concatenations here become
+// ropes in newer engines.
+static void run_tags(void) {
+    static const char *exprs[] = {
+        "'ab'",
+        "'a' + 'b'.repeat(600)",
+        "`<p>${'b'.repeat(600)}</p>`",
+        "({ value: 'a'.repeat(9000) + 'b' }).value",
+    };
+    JSRuntime *rt = jsNewRuntime(channel, 0);
+    JSContext *ctx = jsNewContext(rt);
+    for (size_t i = 0; i < sizeof exprs / sizeof exprs[0]; i++) {
+        JSValue *v = jsEval(ctx, exprs[i], strlen(exprs[i]), "tag.js", EVAL_GLOBAL);
+        printf("tag %s: %d\n", exprs[i], jsValueGetTag(v));
+        jsFreeValue(ctx, v, 1);
+    }
+    jsFreeContext(ctx);
+    jsFreeRuntime(rt);
+}
+
 int main(int argc, char **argv) {
-    for (int i = 1; i + 1 < argc; i += 2) {
-        if (!strcmp(argv[i], "--corpus")) run_corpus(argv[i + 1]);
-        else if (!strcmp(argv[i], "--script")) run_file(argv[i + 1], 0);
-        else if (!strcmp(argv[i], "--compile")) run_file(argv[i + 1], 1);
+    for (int i = 1; i < argc; i++) {
+        if (!strcmp(argv[i], "--tags")) run_tags();
+        else if (i + 1 >= argc) break;
+        else if (!strcmp(argv[i], "--corpus")) run_corpus(argv[++i]);
+        else if (!strcmp(argv[i], "--script")) run_file(argv[++i], 0);
+        else if (!strcmp(argv[i], "--compile")) run_file(argv[++i], 1);
     }
     return 0;
 }

@@ -249,11 +249,19 @@ extern "C"
         return successOperation;
     }
 
+    // flutter_js reads only JS_TAG_STRING as a string; a rope is a string QuickJS has not flattened yet, and
+    // JS_ToCString flattens it.
+    static int32_t bridgeTag(JSValue val)
+    {
+        int32_t tag = JS_VALUE_GET_TAG(val);
+        return tag == JS_TAG_STRING_ROPE ? JS_TAG_STRING : tag;
+    }
+
     DLLEXPORT int getTypeTag(JSValue *jsValue)
     {
         if (jsValue)
         {
-            return JS_VALUE_GET_TAG(*jsValue);
+            return bridgeTag(*jsValue);
         }
         else
         {
@@ -493,7 +501,7 @@ extern "C"
 
     DLLEXPORT int32_t jsValueGetTag(JSValue *val)
     {
-        return JS_VALUE_GET_TAG(*val);
+        return bridgeTag(*val);
     }
 
     DLLEXPORT void *jsValueGetPtr(JSValue *val)

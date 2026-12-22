@@ -67,7 +67,7 @@ echo "bridge symbols: $(comm -12 "$OUT/bridge-symbols.txt" "$OUT/exported-symbol
 "$PYTHON" "$HERE/gen_corpus.py" "$OUT/js/corpus.txt"
 cp "$HERE/nested_await.js" "$OUT/js/"
 STUBS='var console={log(){},info(){},warn(){},error(){},debug(){}};var setTimeout=function(f){Promise.resolve().then(f);return 0};var clearTimeout=function(){};var setInterval=function(){return 0};var clearInterval=function(){};'
-ARGS="--corpus js/corpus.txt --script js/nested_await.js"
+ARGS="--tags --corpus js/corpus.txt --script js/nested_await.js"
 for m in ${MODULES[@]+"${MODULES[@]}"}; do
   name="$(printf '%s' "$m" | tr '\\' '/' | awk -F/ '{ s = $NF; for (i = NF - 1; i > NF - 4 && i > 0; i--) s = $i "_" s; print s }')"
   cp "$m" "$OUT/js/$name"
