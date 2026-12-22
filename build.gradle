@@ -74,7 +74,8 @@ subprojects {
     publishing {
         publications {
             android.libraryVariants.all { variant ->
-               // if (!variant.name.contains("Release")) return
+               // Debug and release publish the same coordinates, so the one published last wins on JitPack.
+               if (variant.name != "release") return
 
                 println("Publishing config ${variant.name} for project ${project.name}...")
 

@@ -14,12 +14,14 @@ add_library( fastdev_quickjs_runtime
              src/main/c/quickjs_runtime.cpp
 
             src/main/c/quickjs/cutils.c
+            src/main/c/quickjs/dtoa.c
             src/main/c/quickjs/libregexp.c
             src/main/c/quickjs/libunicode.c
             src/main/c/quickjs/quickjs.c
     )
 
-set(CMAKE_C_FLAGS "${CMAKE_C_FLAGS} -DCONFIG_VERSION=\\\"2021-03-27\\\"")
+# The flags of the QuickJS Makefile; -fwrapv keeps signed overflow wrapping, as the engine expects.
+set(CMAKE_C_FLAGS "${CMAKE_C_FLAGS} -DCONFIG_VERSION=\\\"2026-06-04\\\" -D_GNU_SOURCE -funsigned-char -fwrapv")
 
 find_library(log-lib log)
 target_link_libraries(fastdev_quickjs_runtime ${log-lib})
